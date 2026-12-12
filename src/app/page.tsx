@@ -20,6 +20,7 @@ import { fetchPlanPrices } from "@/lib/mp-plans"
 import { HeroCarousel } from '@/components/home/hero-carousel'
 import { SectionAnimated } from '@/components/home/sections-animated'
 import { CountUp } from '@/components/home/count-up-stat'
+import { getHomeStats, type HomeStats } from "@/lib/home-stats"
 
 const TRADES = [
   { icon: IconPlug,            label: "Electricista",     gradient: "from-yellow-400 to-amber-500",   shadow: "shadow-yellow-500/20" },
@@ -109,12 +110,19 @@ const PLAN_META = [
   },
 ]
 
-const STATS = [
-  { value: "+500",   label: "Profesionales activos",   icon: Users,       color: "text-sky-400" },
-  { value: "4.8★",  label: "Rating promedio",          icon: Star,        color: "text-yellow-400" },
-  { value: "+2.400", label: "Contactos generados",     icon: MessageCircle, color: "text-emerald-400" },
-  { value: "+30",   label: "Oficios disponibles",      icon: TrendingUp,  color: "text-violet-400" },
-]
+type Stat = { value: string; label: string; icon: typeof Users; color: string }
+
+// Solo muestra números reales de la base; un dato en cero no se muestra.
+function buildStats(stats: HomeStats): Stat[] {
+  const nf = new Intl.NumberFormat('es-AR')
+  const items: (Stat | null)[] = [
+    stats.installers > 0 ? { value: nf.format(stats.installers), label: stats.installers === 1 ? "Profesional activo" : "Profesionales activos", icon: Users, color: "text-sky-400" } : null,
+    stats.avgRating !== null ? { value: `${stats.avgRating.toFixed(1)}★`, label: "Rating promedio", icon: Star, color: "text-yellow-400" } : null,
+    stats.contacts > 0 ? { value: nf.format(stats.contacts), label: "Contactos generados", icon: MessageCircle, color: "text-emerald-400" } : null,
+    stats.trades > 0 ? { value: nf.format(stats.trades), label: "Oficios disponibles", icon: TrendingUp, color: "text-violet-400" } : null,
+  ]
+  return items.filter((s): s is Stat => s !== null)
+}
 
 function formatARS(amount: number) {
   return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(amount)
@@ -125,6 +133,8 @@ export default async function HomePage() {
   const { data: { user } } = await supabase.auth.getUser()
 
   const planPrices = fetchPlanPrices()
+  const homeStats = await getHomeStats()
+  const STATS = buildStats(homeStats)
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -145,13 +155,13 @@ export default async function HomePage() {
         <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
 
-        <HeroCarousel isLoggedIn={!!user} />
+        <HeroCarousel isLoggedIn={!!user} installers={homeStats.installers} avgRating={homeStats.avgRating} />
       </section>
 
       {/* ── STATS ────────────────────────────────────────── */}
-      <section className="border-y border-border bg-card/50">
+      {STATS.length > 0 && <section className="border-y border-border bg-card/50">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border">
+          <div className={`grid grid-cols-2 ${STATS.length >= 4 ? "md:grid-cols-4" : STATS.length === 3 ? "md:grid-cols-3" : ""} divide-x divide-border`}>
             {STATS.map(({ value, label, icon: Icon, color }) => (
               <div key={label} className="px-6 py-8 text-center">
                 <Icon className={`w-5 h-5 ${color} mx-auto mb-2`} />
@@ -161,7 +171,7 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── TRADES ───────────────────────────────────────── */}
       <section className="py-24 relative overflow-hidden">
@@ -177,7 +187,7 @@ export default async function HomePage() {
           <SectionAnimated className="text-center mb-14">
             <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary text-xs font-bold px-4 py-2 rounded-full mb-6 tracking-wider uppercase">
               <Wrench className="w-3.5 h-3.5" />
-              +30 oficios disponibles
+              {homeStats.trades > 0 ? `${homeStats.trades} oficios disponibles` : "Oficios disponibles"}
             </div>
             <h2 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
               Cualquier trabajo,{" "}

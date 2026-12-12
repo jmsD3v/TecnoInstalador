@@ -17,9 +17,11 @@ const DURATION = 6000; // ms per slide
 
 interface Props {
   isLoggedIn: boolean;
+  installers: number;
+  avgRating: number | null;
 }
 
-export function HeroCarousel({ isLoggedIn }: Props) {
+export function HeroCarousel({ isLoggedIn, installers, avgRating }: Props) {
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -52,14 +54,14 @@ export function HeroCarousel({ isLoggedIn }: Props) {
       {/* ── SLIDE 0 — INSTALLER ── */}
       <SlideWrapper visible={active === 0} exiting={prev === 0}>
         <div className='container mx-auto px-5 pt-14 pb-16 sm:pt-20 sm:pb-20 md:pt-36 md:pb-28'>
-          <InstallerHero isLoggedIn={isLoggedIn} />
+          <InstallerHero isLoggedIn={isLoggedIn} installers={installers} />
         </div>
       </SlideWrapper>
 
       {/* ── SLIDE 1 — CLIENT ── */}
       <SlideWrapper visible={active === 1} exiting={prev === 1}>
         <div className='container mx-auto px-5 pt-14 pb-16 sm:pt-20 sm:pb-20 md:pt-36 md:pb-28'>
-          <ClientHero />
+          <ClientHero avgRating={avgRating} />
         </div>
       </SlideWrapper>
 
@@ -112,7 +114,7 @@ function SlideWrapper({
 }
 
 /* ── Slide 0: Installer ──────────────────────────────────── */
-function InstallerHero({ isLoggedIn }: { isLoggedIn: boolean }) {
+function InstallerHero({ isLoggedIn, installers }: { isLoggedIn: boolean; installers: number }) {
   return (
     <div className='max-w-3xl'>
       <div className='inline-flex items-center gap-2 border border-primary/30 bg-primary/10 text-primary text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full mb-5 sm:mb-8 tracking-wider uppercase'>
@@ -180,27 +182,21 @@ function InstallerHero({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
           ))}
         </div>
-        <div className='flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground'>
-          <div className='flex'>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star
-                key={i}
-                className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-400 fill-yellow-400'
-              />
-            ))}
+        {installers > 0 && (
+          <div className='flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground'>
+            <span>
+              <span className='text-foreground font-semibold'>{installers}</span>{' '}
+              {installers === 1 ? 'profesional activo' : 'profesionales activos'}
+            </span>
           </div>
-          <span>
-            <span className='text-foreground font-semibold'>+500</span>{' '}
-            profesionales activos
-          </span>
-        </div>
+        )}
       </div>
     </div>
   );
 }
 
 /* ── Slide 1: Client ─────────────────────────────────────── */
-function ClientHero() {
+function ClientHero({ avgRating }: { avgRating: number | null }) {
   return (
     <div className='max-w-3xl'>
       <div className='inline-flex items-center gap-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full mb-5 sm:mb-8 tracking-wider uppercase'>
@@ -256,20 +252,15 @@ function ClientHero() {
           <ShieldCheck className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0' />
           <span>Verificados · Sin registro</span>
         </div>
-        <div className='flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground'>
-          <div className='flex'>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star
-                key={i}
-                className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-400 fill-yellow-400'
-              />
-            ))}
+        {avgRating !== null && (
+          <div className='flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground'>
+            <Star className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-400 fill-yellow-400' />
+            <span>
+              <span className='text-foreground font-semibold'>{avgRating.toFixed(1)}★</span> rating
+              promedio
+            </span>
           </div>
-          <span>
-            <span className='text-foreground font-semibold'>4.8★</span> rating
-            promedio
-          </span>
-        </div>
+        )}
       </div>
     </div>
   );
