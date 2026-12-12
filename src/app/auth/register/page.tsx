@@ -9,7 +9,7 @@ import { Input, FormField } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/components/ui/toast"
-import { slugify } from "@/lib/utils"
+import { slugify, normalizeArWhatsapp } from "@/lib/utils"
 import { GoogleAuthButton } from "@/components/auth/google-button"
 
 export default function RegisterPage() {
@@ -103,7 +103,7 @@ export default function RegisterPage() {
       ciudad,
       provincia,
       pais: 'Argentina',
-      whatsapp: whatsapp.replace(/\D/g, ''),
+      whatsapp: normalizeArWhatsapp(whatsapp),
       url_slug,
       plan: 'FREE',
       is_active: true,
@@ -226,9 +226,9 @@ export default function RegisterPage() {
                 <FormField label="Provincia" required>
                   <Input placeholder="Ej: CABA" value={provincia} onChange={e => setProvincia(e.target.value)} required />
                 </FormField>
-                <FormField label="WhatsApp" required hint="Formato internacional: 5491112345678">
+                <FormField label="WhatsApp" required hint="Con código de área, sin 0 ni 15. Ej: 3624 123456">
                   <Input
-                    placeholder="5491112345678"
+                    placeholder="3624 123456"
                     value={whatsapp}
                     onChange={e => setWhatsapp(e.target.value)}
                     required

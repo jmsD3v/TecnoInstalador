@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/components/ui/toast"
 import { COLOR_PALETTES, ColorPalette } from "@/types"
 import { InstallerAvatar } from "@/components/ui/avatar"
-import { cn } from "@/lib/utils"
+import { cn, normalizeArWhatsapp } from "@/lib/utils"
 import { Check, Camera, X } from "lucide-react"
 import { DeleteAccountButton } from "@/components/dashboard/delete-account-button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -229,7 +229,7 @@ export default function ProfilePage() {
 
     const { error } = await supabase
       .from('installers')
-      .update({ ...form, updated_at: new Date().toISOString() })
+      .update({ ...form, whatsapp: normalizeArWhatsapp(form.whatsapp), updated_at: new Date().toISOString() })
       .eq('user_id', user.id)
 
     if (error) {
@@ -473,9 +473,9 @@ export default function ProfilePage() {
             <FormField label="Teléfono">
               <Input placeholder="011 1234-5678" value={form.telefono} onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))} />
             </FormField>
-            <FormField label="WhatsApp" required hint="Número completo sin espacios ni guiones. Para Argentina: 549 + código de área sin 0 + número sin 15. Ej: 5493624123456">
+            <FormField label="WhatsApp" required hint="Con código de área. Lo guardamos en el formato de WhatsApp (549...). Ej: 3624 123456">
               <Input
-                placeholder="5491112345678"
+                placeholder="3624 123456"
                 value={form.whatsapp}
                 onChange={e => setForm(f => ({ ...f, whatsapp: e.target.value }))}
                 required

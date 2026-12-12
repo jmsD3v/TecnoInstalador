@@ -17,9 +17,30 @@ export function slugify(text: string): string {
     .trim()
 }
 
+/**
+ * Normaliza un número argentino al formato que pide WhatsApp: 549 + área sin 0 + número sin 15.
+ * Acepta "3731 15 551351", "03731551351", "543731551351", "+54 9 3731 551351", etc.
+ * Si no reconoce el formato (por ejemplo, un número de otro país), devuelve solo los dígitos.
+ */
+export function normalizeArWhatsapp(numero: string): string {
+  let d = numero.replace(/\D/g, '')
+  if (d.startsWith('00')) d = d.slice(2)
+  if (d.startsWith('549') && d.length === 13) return d
+  if (d.startsWith('54') && d.length === 12) return `549${d.slice(2)}`
+  if (d.startsWith('54') && d.length > 12) d = d.slice(2).replace(/^9/, '')
+  if (d.startsWith('0')) d = d.slice(1)
+  if (d.length === 12) {
+    // Área de 2, 3 o 4 dígitos seguida del "15" de celular
+    for (const area of [2, 3, 4]) {
+      if (d.slice(area, area + 2) === '15') { d = d.slice(0, area) + d.slice(area + 2); break }
+    }
+  }
+  return d.length === 10 ? `549${d}` : d
+}
+
 // Formatear número de WhatsApp
 export function buildWhatsAppUrl(numero: string, mensaje?: string): string {
-  const clean = numero.replace(/\D/g, '')
+  const clean = normalizeArWhatsapp(numero)
   const base = `https://wa.me/${clean}`
   if (mensaje) {
     return `${base}?text=${encodeURIComponent(mensaje)}`

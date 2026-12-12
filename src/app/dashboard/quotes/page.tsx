@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/toast"
 import { Quote, QuoteItem, Installer } from "@/types"
 import { Skeleton } from "@/components/ui/skeleton"
 import { canUseQuotes, getEffectivePlan } from "@/lib/plans"
-import { formatCurrency, buildQuoteWhatsAppMessage } from "@/lib/utils"
+import { formatCurrency, buildQuoteWhatsAppMessage, buildWhatsAppUrl } from "@/lib/utils"
 import { Plus, Trash2, Lock, MessageCircle, FileText, X } from "lucide-react"
 import Link from "next/link"
 
@@ -128,7 +128,7 @@ export default function QuotesPage() {
   }
 
   const handleSendWA = (quote: Quote) => {
-    const wa = `https://wa.me/${quote.client_phone}?text=${encodeURIComponent(quote.whatsapp_message_preview ?? '')}`
+    const wa = buildWhatsAppUrl(quote.client_phone ?? '', quote.whatsapp_message_preview ?? '')
     window.open(wa, '_blank')
     supabase.from('quotes').update({ status: 'SENT' }).eq('id', quote.id)
     setQuotes(prev => prev.map(q => q.id === quote.id ? { ...q, status: 'SENT' } : q))
