@@ -4,6 +4,7 @@
  * Scheduled via vercel.json — runs once per day.
  */
 import { NextRequest, NextResponse } from 'next/server'
+import { createServiceRoleClient } from '@/lib/supabase/service'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -18,6 +19,14 @@ export async function GET(req: NextRequest) {
   const headers = { Authorization: `Bearer ${process.env.CRON_SECRET}` }
 
   const results: Record<string, unknown> = {}
+
+  // 0. Keep-alive: direct DB query (no self-fetch) so Supabase free tier never pauses for inactivity
+  const { error: pingError } = await createServiceRoleClient()
+    .from('installers')
+    .select('id')
+    .limit(1)
+  results.keepAlive = pingError ? { ok: false, error: pingError.message } : { ok: true }
+  if (pingError) console.error('[cron/daily] keep-alive failed:', pingError)
 
   // 1. Sync MercadoPago subscriptions
   try {
@@ -47,5 +56,6 @@ export async function GET(req: NextRequest) {
   }
 
   console.log('[cron/daily] completed:', JSON.stringify(results))
-  return NextResponse.json(results)
+  // Non-200 makes a dead DB visible in Vercel's cron dashboard instead of a silent "success"
+  return NextResponse.json(results, { status: pingError ? 503 : 200 })
 }
