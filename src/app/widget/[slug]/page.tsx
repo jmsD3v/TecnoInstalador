@@ -18,8 +18,10 @@ export default async function WidgetPage({ params }: { params: Promise<{ slug: s
 
   const { data: reviews } = await supabase
     .from('reviews')
-    .select('rating, comment, client_name, created_at')
+    .select('rating, comentario, client_name, created_at')
     .eq('installer_id', installer.id)
+    .eq('is_public', true)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(5)
 
@@ -81,8 +83,8 @@ export default async function WidgetPage({ params }: { params: Promise<{ slug: s
                 <span style={{ color: '#d1d5db' }}>{'★'.repeat(5 - r.rating)}</span>
               </span>
             </div>
-            {r.comment && (
-              <p style={{ margin: 0, fontSize: '13px', color: '#374151', lineHeight: 1.5 }}>{r.comment}</p>
+            {r.comentario && (
+              <p style={{ margin: 0, fontSize: '13px', color: '#374151', lineHeight: 1.5 }}>{r.comentario}</p>
             )}
           </div>
         ))

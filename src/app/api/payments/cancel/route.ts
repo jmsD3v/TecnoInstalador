@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/service'
 import { getMPClient } from '@/lib/mercadopago'
 import { PreApproval } from 'mercadopago'
 
@@ -18,7 +19,11 @@ export async function POST(_req: NextRequest) {
     return NextResponse.json({ error: 'No active subscription' }, { status: 404 })
   }
 
-  const { data: sub } = await supabase
+  // Las escrituras de plan y suscripción van con la clave de servicio, ya verificado el usuario.
+  // Así no dependen de que RLS deje al usuario tocar su propio plan.
+  const admin = createServiceRoleClient()
+
+  const { data: sub } = await admin
     .from('subscriptions')
     .select('mp_preapproval_id')
     .eq('id', installer.subscription_id)
@@ -35,12 +40,12 @@ export async function POST(_req: NextRequest) {
       body: { status: 'cancelled' },
     })
 
-    await supabase
+    await admin
       .from('subscriptions')
       .update({ status: 'cancelled', updated_at: new Date().toISOString() })
       .eq('id', installer.subscription_id)
 
-    await supabase
+    await admin
       .from('installers')
       .update({ plan: 'FREE', subscription_id: null })
       .eq('id', installer.id)

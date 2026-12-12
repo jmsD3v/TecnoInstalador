@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-auth'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { z } from 'zod'
-
-function isAdminEmail(email: string): boolean {
-  const allowed = (process.env.ADMIN_EMAILS ?? '').split(',').map(e => e.trim()).filter(Boolean)
-  return allowed.includes(email)
-}
 
 const bodySchema = z.object({
   plan: z.enum(['FREE', 'PRO', 'PREMIUM']),
@@ -20,11 +15,8 @@ export async function PATCH(
 ) {
   const { id } = await params
 
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user || !isAdminEmail(user.email ?? '')) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+  const auth = await requireAdmin()
+  if ('error' in auth) return auth.error
 
   const parsed = bodySchema.safeParse(await req.json())
   if (!parsed.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400 })

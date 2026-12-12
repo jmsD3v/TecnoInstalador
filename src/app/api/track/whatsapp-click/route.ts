@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Validate input
-  const parsed = bodySchema.safeParse(await req.json())
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ error: 'installer_id inválido' }, { status: 400 })
   }
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error('[track] whatsapp_clicks increment failed:', error.message)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'No se pudo registrar' }, { status: 500 })
   }
 
   // Send email notification — throttled to 1 per 2h per installer (fire-and-forget)

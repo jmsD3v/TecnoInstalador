@@ -8,6 +8,7 @@ import { sortInstallersByPlan } from "@/lib/plans"
 import { Search } from "lucide-react"
 import { MarketplaceFilters } from "./filters"
 import { InstallerCardSkeleton } from "@/components/skeletons/installer-card-skeleton"
+import { PUBLIC_INSTALLER_COLUMNS, sanitizeSearchTerm } from '@/lib/installer-public'
 
 const PAGE_SIZE = 12
 
@@ -38,8 +39,8 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const tradeSelect = filteringByTrade
-    ? `*, installer_trades!inner(trade:trades(*))`
-    : `*, installer_trades(trade:trades(*))`
+    ? `${PUBLIC_INSTALLER_COLUMNS}, installer_trades!inner(trade:trades(*))`
+    : `${PUBLIC_INSTALLER_COLUMNS}, installer_trades(trade:trades(*))`
 
   let query = supabase
     .from('installers')
@@ -49,9 +50,8 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   if (ciudad) query = query.ilike('ciudad', `%${ciudad}%`)
   if (provincia && provincia !== 'todas') query = query.ilike('provincia', `%${provincia}%`)
   if (filteringByTrade) query = query.eq('installer_trades.trade.slug', trade)
-  if (q && q.trim()) {
-    // Sin comas, paréntesis ni comodines: si no, el texto podría alterar el filtro .or()
-    const kw = q.trim().replace(/[,()%*\\]/g, ' ').trim()
+  if (q && sanitizeSearchTerm(q)) {
+    const kw = sanitizeSearchTerm(q)
     query = query.or(
       `nombre.ilike.%${kw}%,apellido.ilike.%${kw}%,nombre_comercial.ilike.%${kw}%,titulo_profesional.ilike.%${kw}%,descripcion.ilike.%${kw}%`
     )
@@ -97,7 +97,7 @@ export async function generateMetadata({ searchParams }: Props) {
     : 'Buscá instaladores y técnicos en Argentina'
   const description = parts.length > 0
     ? `Encontrá ${parts[0] ?? 'profesionales'} en ${parts.slice(1).join(', ') || 'Argentina'} con reseñas reales. Contacto directo por WhatsApp.`
-    : 'Buscá electricistas, plomeros, gasistas y más de 30 oficios en toda Argentina. Perfiles verificados con reseñas reales.'
+    : 'Buscá electricistas, plomeros, gasistas y más de 40 oficios en toda Argentina. Perfiles verificados con reseñas reales.'
 
   return { title, description, openGraph: { title, description } }
 }

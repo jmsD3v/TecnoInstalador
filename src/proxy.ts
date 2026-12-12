@@ -34,7 +34,7 @@ async function resolveCustomDomain(host: string): Promise<string | null> {
   }
 }
 
-function buildCSP(nonce: string): string {
+function buildCSP(nonce: string, embeddable: boolean): string {
   return [
     "default-src 'self'",
     "img-src 'self' data: blob: https://*.supabase.co",
@@ -43,7 +43,8 @@ function buildCSP(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "connect-src 'self' https://*.supabase.co https://api.mercadopago.com wss://*.supabase.co https://*.sentry.io https://plausible.io",
-    "frame-ancestors 'none'",
+    // The review widget is embedded with an iframe on installers' sites; everything else can't be framed
+    embeddable ? 'frame-ancestors *' : "frame-ancestors 'none'",
   ].join('; ')
 }
 
@@ -139,7 +140,10 @@ export async function proxy(request: NextRequest) {
   // Set nonce and CSP on the final response
   supabaseResponse.headers.set('x-nonce', nonce)
   supabaseResponse.headers.set('x-pathname', request.nextUrl.pathname)
-  supabaseResponse.headers.set('Content-Security-Policy', buildCSP(nonce))
+  supabaseResponse.headers.set(
+    'Content-Security-Policy',
+    buildCSP(nonce, request.nextUrl.pathname.startsWith('/widget/')),
+  )
 
   return supabaseResponse
 }

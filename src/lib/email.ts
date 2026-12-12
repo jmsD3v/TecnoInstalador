@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { escapeHtml as esc } from '@/lib/utils'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -69,7 +70,7 @@ export async function sendNewReviewEmail(params: NewReviewEmailParams) {
           <td style="background:#ffffff;padding:32px 40px;">
 
             <p style="margin:0 0 24px;font-size:16px;color:#334155;line-height:1.6;">
-              Hola <strong style="color:#1e293b;">${installerName}</strong>, alguien acaba de dejar una reseña sobre tu trabajo en TecnoInstalador.
+              Hola <strong style="color:#1e293b;">${esc(installerName)}</strong>, alguien acaba de dejar una reseña sobre tu trabajo en TecnoInstalador.
             </p>
 
             <!-- Review card -->
@@ -92,11 +93,11 @@ export async function sendNewReviewEmail(params: NewReviewEmailParams) {
                   <div style="height:1px;background:#e2e8f0;margin-bottom:16px;"></div>
 
                   <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">De</p>
-                  <p style="margin:0 0 ${comment ? '16px' : '0'};font-size:16px;font-weight:700;color:#1e293b;">${reviewerName ?? 'Cliente anónimo'}</p>
+                  <p style="margin:0 0 ${comment ? '16px' : '0'};font-size:16px;font-weight:700;color:#1e293b;">${esc(reviewerName ?? 'Cliente anónimo')}</p>
 
                   ${comment ? `
                   <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">Comentario</p>
-                  <p style="margin:0;font-size:15px;color:#334155;line-height:1.7;font-style:italic;">&ldquo;${comment}&rdquo;</p>
+                  <p style="margin:0;font-size:15px;color:#334155;line-height:1.7;font-style:italic;">&ldquo;${esc(comment)}&rdquo;</p>
                   ` : ''}
 
                 </td>
@@ -179,7 +180,7 @@ export async function sendWhatsAppClickEmail(params: WhatsAppClickEmailParams) {
       </tr>
       <tr>
         <td style="background:#ffffff;padding:32px 40px;">
-          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${installerName}</strong>,</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${esc(installerName)}</strong>,</p>
           <p style="margin:0 0 24px;font-size:15px;color:#334155;line-height:1.6;">Un cliente hizo click en tu botón de WhatsApp. ¡Puede que ya te esté escribiendo!</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
             <tr><td align="center">
@@ -238,12 +239,12 @@ export async function sendVerificationStatusEmail(params: VerificationStatusEmai
       </tr>
       <tr>
         <td style="background:#ffffff;padding:32px 40px;">
-          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${installerName}</strong>,</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${esc(installerName)}</strong>,</p>
           ${approved
             ? `<p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Tu solicitud de verificación fue <strong style="color:#16a34a;">aprobada</strong>. Tu perfil ahora mostrará la insignia de profesional verificado ✅, lo que aumenta la confianza de los clientes.</p>`
             : `<p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Tu solicitud de verificación no pudo ser aprobada en este momento. Podés volver a enviar la documentación desde tu dashboard.</p>`
           }
-          ${adminNote ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:24px;"><p style="margin:0;font-size:13px;color:#475569;"><strong>Nota del equipo:</strong> ${adminNote}</p></div>` : ''}
+          ${adminNote ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:24px;"><p style="margin:0;font-size:13px;color:#475569;"><strong>Nota del equipo:</strong> ${esc(adminNote)}</p></div>` : ''}
           <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
             <a href="${dashboardUrl}" style="display:inline-block;background:linear-gradient(135deg,#1d4ed8 0%,#1e40af 100%);color:#ffffff;font-size:15px;font-weight:700;padding:14px 32px;border-radius:10px;text-decoration:none;">Ir a mi dashboard &rarr;</a>
           </td></tr></table>
@@ -298,13 +299,13 @@ export async function sendQuoteRequestEmail(params: QuoteRequestEmailParams) {
       </tr>
       <tr>
         <td style="background:#ffffff;padding:32px 40px;">
-          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${installerName}</strong>,</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#334155;">Hola <strong>${esc(installerName)}</strong>,</p>
           <p style="margin:0 0 24px;font-size:15px;color:#334155;line-height:1.6;">Alguien vio tu perfil en TecnoInstalador y te está contactando por WhatsApp.</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:24px;">
             <tr><td style="padding:20px;">
-              ${clientName ? `<p style="margin:0 0 12px;font-size:14px;color:#334155;"><strong style="color:#64748b;">Cliente:</strong> ${clientName}</p>` : ''}
-              ${service ? `<p style="margin:0 0 12px;font-size:14px;color:#334155;"><strong style="color:#64748b;">Servicio:</strong> ${service}</p>` : ''}
-              ${jobDescription ? `<p style="margin:0;font-size:14px;color:#334155;"><strong style="color:#64748b;">Descripción:</strong> ${jobDescription}</p>` : '<p style="margin:0;font-size:14px;color:#94a3b8;font-style:italic;">Sin descripción adicional</p>'}
+              ${clientName ? `<p style="margin:0 0 12px;font-size:14px;color:#334155;"><strong style="color:#64748b;">Cliente:</strong> ${esc(clientName)}</p>` : ''}
+              ${service ? `<p style="margin:0 0 12px;font-size:14px;color:#334155;"><strong style="color:#64748b;">Servicio:</strong> ${esc(service)}</p>` : ''}
+              ${jobDescription ? `<p style="margin:0;font-size:14px;color:#334155;"><strong style="color:#64748b;">Descripción:</strong> ${esc(jobDescription)}</p>` : '<p style="margin:0;font-size:14px;color:#94a3b8;font-style:italic;">Sin descripción adicional</p>'}
             </td></tr>
           </table>
           <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
@@ -359,7 +360,7 @@ export async function sendWelcomeEmail({
       <tr>
         <td style="background:linear-gradient(135deg,#1d4ed8 0%,#1e40af 100%);border-radius:16px 16px 0 0;padding:32px 40px;text-align:center;">
           <span style="font-size:22px;font-weight:900;color:#ffffff;">Tecno<span style="color:#93c5fd;">Instalador</span></span>
-          <p style="margin:16px 0 0;font-size:28px;font-weight:800;color:#ffffff;">¡Bienvenido, ${installerName}! 🎉</p>
+          <p style="margin:16px 0 0;font-size:28px;font-weight:800;color:#ffffff;">¡Bienvenido, ${esc(installerName)}! 🎉</p>
         </td>
       </tr>
       <tr>
@@ -401,7 +402,7 @@ export async function sendOnboardingNudgeEmail({
   missingItems: string[]
 }) {
   const year = new Date().getFullYear()
-  const listHtml = missingItems.map(i => `<li>${i}</li>`).join('')
+  const listHtml = missingItems.map(i => `<li>${esc(i)}</li>`).join('')
   return resend.emails.send({
     from: process.env.RESEND_FROM!,
     to: installerEmail,
@@ -421,7 +422,7 @@ export async function sendOnboardingNudgeEmail({
       </tr>
       <tr>
         <td style="background:#ffffff;padding:32px 40px;">
-          <p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Hola <strong>${installerName}</strong>, los instaladores con perfiles completos reciben hasta <strong>3x más consultas</strong>.</p>
+          <p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Hola <strong>${esc(installerName)}</strong>, los instaladores con perfiles completos reciben hasta <strong>3x más consultas</strong>.</p>
           <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#1e293b;">Te falta completar:</p>
           <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;color:#334155;line-height:2;">${listHtml}</ul>
           <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
@@ -471,7 +472,7 @@ export async function sendUpgradeNudgeEmail({
       </tr>
       <tr>
         <td style="background:#ffffff;padding:32px 40px;">
-          <p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Hola <strong>${installerName}</strong>, con el plan <strong>PRO</strong> vas a aparecer más arriba en las búsquedas y tener acceso a estadísticas detalladas.</p>
+          <p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">Hola <strong>${esc(installerName)}</strong>, con el plan <strong>PRO</strong> vas a aparecer más arriba en las búsquedas y tener acceso a estadísticas detalladas.</p>
           <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#1e293b;">Beneficios del plan PRO:</p>
           <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;color:#334155;line-height:2;">
             <li>Mayor visibilidad en búsquedas</li>

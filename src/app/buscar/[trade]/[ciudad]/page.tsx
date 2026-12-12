@@ -11,6 +11,7 @@ import { InstallerCardSkeleton } from '@/components/skeletons/installer-card-ske
 import { sortInstallersByPlan } from '@/lib/plans'
 import { slugify } from '@/lib/utils'
 import { ChevronRight, Search } from 'lucide-react'
+import { PUBLIC_INSTALLER_COLUMNS } from '@/lib/installer-public'
 
 interface Props {
   params: Promise<{ trade: string; ciudad: string }>
@@ -43,7 +44,7 @@ async function getResults(tradeSlug: string, ciudadNombre: string) {
   const supabase = createServiceRoleClient()
   const { data } = await supabase
     .from('installers')
-    .select('*, installer_trades!inner(trade:trades(*))')
+    .select(`${PUBLIC_INSTALLER_COLUMNS}, installer_trades!inner(trade:trades(*))`)
     .eq('is_active', true)
     .ilike('ciudad', `%${ciudadNombre}%`)
     .eq('installer_trades.trade.slug', tradeSlug)

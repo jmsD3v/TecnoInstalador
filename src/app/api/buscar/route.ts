@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { sortInstallersByPlan } from '@/lib/plans'
+import { PUBLIC_INSTALLER_COLUMNS, sanitizeSearchTerm } from '@/lib/installer-public'
 
 const PAGE_SIZE = 12
 
@@ -22,8 +23,8 @@ export async function GET(req: NextRequest) {
 
   const supabase = createServiceRoleClient()
   const tradeSelect = filteringByTrade
-    ? `*, installer_trades!inner(trade:trades(*))`
-    : `*, installer_trades(trade:trades(*))`
+    ? `${PUBLIC_INSTALLER_COLUMNS}, installer_trades!inner(trade:trades(*))`
+    : `${PUBLIC_INSTALLER_COLUMNS}, installer_trades(trade:trades(*))`
 
   let query = supabase
     .from('installers')
@@ -33,8 +34,8 @@ export async function GET(req: NextRequest) {
   if (ciudad) query = query.ilike('ciudad', `%${ciudad}%`)
   if (provincia && provincia !== 'todas') query = query.ilike('provincia', `%${provincia}%`)
   if (filteringByTrade) query = query.eq('installer_trades.trade.slug', trade)
-  if (q && q.trim()) {
-    const kw = q.trim()
+  if (q && sanitizeSearchTerm(q)) {
+    const kw = sanitizeSearchTerm(q)
     query = query.or(
       `nombre.ilike.%${kw}%,apellido.ilike.%${kw}%,nombre_comercial.ilike.%${kw}%,titulo_profesional.ilike.%${kw}%,descripcion.ilike.%${kw}%`
     )

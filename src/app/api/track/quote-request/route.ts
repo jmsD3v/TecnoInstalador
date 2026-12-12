@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { LRUCache } from 'lru-cache'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { sendQuoteRequestEmail } from '@/lib/email'
+
+// Límite por IP: 3 consultas cada 10 minutos (cada una manda un email al instalador)
+const rateLimit = new LRUCache<string, number>({ max: 500, ttl: 10 * 60_000 })
 
 const bodySchema = z.object({
   installer_id: z.string().uuid(),
@@ -11,7 +15,14 @@ const bodySchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  const parsed = bodySchema.safeParse(await req.json())
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const count = (rateLimit.get(ip) ?? 0) + 1
+  rateLimit.set(ip, count)
+  if (count > 3) {
+    return NextResponse.json({ error: 'Demasiadas consultas. Probá en unos minutos.' }, { status: 429 })
+  }
+
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400 })
 
   const { installer_id, client_name, job_description, service } = parsed.data
