@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/toast"
 import { slugify, normalizeArWhatsapp } from "@/lib/utils"
 import { GoogleAuthButton } from "@/components/auth/google-button"
 import { PasswordStrength } from "@/components/auth/password-strength"
+import { PasswordInput } from "@/components/auth/password-input"
 import { getPasswordErrors, translateAuthPasswordError, PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password"
 
 export default function RegisterPage() {
@@ -198,8 +199,7 @@ export default function RegisterPage() {
                   />
                 </FormField>
                 <FormField label="Contraseña" required error={errors.password}>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="••••••••"
                     value={password}
                     onChange={e => setPassword(e.target.value)}

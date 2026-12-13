@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Wrench } from 'lucide-react'
 import { PasswordStrength } from '@/components/auth/password-strength'
+import { PasswordInput } from '@/components/auth/password-input'
 import { getPasswordErrors, translateAuthPasswordError, PASSWORD_MIN, PASSWORD_MAX } from '@/lib/password'
 
 const supabase = createClient()
@@ -47,10 +48,9 @@ export default function UpdatePasswordPage() {
           <h1 className="text-2xl font-bold">Nueva contraseña</h1>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input type="password" placeholder="Nueva contraseña" aria-label="Nueva contraseña"
+          <PasswordInput placeholder="Nueva contraseña" aria-label="Nueva contraseña"
             value={password} onChange={e => setPassword(e.target.value)} required
-            minLength={PASSWORD_MIN} maxLength={PASSWORD_MAX} autoComplete="new-password"
-            className="w-full border border-input bg-background px-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+            minLength={PASSWORD_MIN} maxLength={PASSWORD_MAX} autoComplete="new-password" />
           <PasswordStrength password={password} />
           <input type="password" placeholder="Repetir contraseña" aria-label="Repetir contraseña" autoComplete="new-password"
             value={confirm} onChange={e => setConfirm(e.target.value)} required
