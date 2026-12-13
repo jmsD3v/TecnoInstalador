@@ -19,13 +19,29 @@ export function isValidPassword(password: string): boolean {
   return getPasswordErrors(password).length === 0
 }
 
+export interface PasswordCheck {
+  label: string
+  ok: boolean
+}
+
+// Las 4 reglas que se muestran como checklist mientras se escribe.
+export function getPasswordChecks(password: string): PasswordCheck[] {
+  return [
+    { label: `Al menos ${PASSWORD_MIN} caracteres`, ok: password.length >= PASSWORD_MIN },
+    { label: 'Una letra mayúscula', ok: /\p{Lu}/u.test(password) },
+    { label: 'Un número', ok: /\d/.test(password) },
+    { label: 'Un carácter especial (! @ # $ %…)', ok: /[^\p{L}\d\s]/u.test(password) },
+  ]
+}
+
 export type PasswordStrength = 0 | 1 | 2 | 3
 
-// 0 = vacía, 1 = débil, 2 = aceptable, 3 = fuerte
+// 0 = vacía, 1 = débil (rojo), 2 = media (amarillo), 3 = segura (verde)
 export function getPasswordStrength(password: string): PasswordStrength {
   if (!password) return 0
-  if (!isValidPassword(password)) return 1
-  return password.length >= 12 ? 3 : 2
+  if (isValidPassword(password)) return 3
+  const met = getPasswordChecks(password).filter(c => c.ok).length
+  return met >= 3 ? 2 : 1
 }
 
 // Traduce los errores de contraseña que devuelve Supabase Auth.

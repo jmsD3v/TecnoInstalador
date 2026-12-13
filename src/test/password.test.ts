@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getPasswordErrors, getPasswordStrength, translateAuthPasswordError } from '@/lib/password'
+import { getPasswordErrors, getPasswordStrength, getPasswordChecks, translateAuthPasswordError } from '@/lib/password'
 
 describe('getPasswordErrors', () => {
   it('returns no errors for a valid password', () => {
@@ -17,11 +17,17 @@ describe('getPasswordErrors', () => {
 })
 
 describe('getPasswordStrength', () => {
-  it('is 0 when empty, 1 when invalid, 2 when valid, 3 when long', () => {
+  it('goes from empty to red, yellow and green as rules are met', () => {
     expect(getPasswordStrength('')).toBe(0)
     expect(getPasswordStrength('abc')).toBe(1)
-    expect(getPasswordStrength('Clave#24')).toBe(2)
-    expect(getPasswordStrength('ClaveLarga#2026')).toBe(3)
+    expect(getPasswordStrength('Clave2026')).toBe(2)
+    expect(getPasswordStrength('Clave#24')).toBe(3)
+  })
+})
+
+describe('getPasswordChecks', () => {
+  it('marks each rule as it is met', () => {
+    expect(getPasswordChecks('Clave2026').map(c => c.ok)).toEqual([true, true, true, false])
   })
 })
 
