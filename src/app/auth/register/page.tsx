@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/components/ui/toast"
 import { slugify, normalizeArWhatsapp } from "@/lib/utils"
 import { GoogleAuthButton } from "@/components/auth/google-button"
+import { PasswordStrength } from "@/components/auth/password-strength"
+import { getPasswordErrors, translateAuthPasswordError, PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password"
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1)
@@ -39,12 +41,18 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrors({})
+    const passwordErrors = getPasswordErrors(password)
+    if (passwordErrors.length > 0) {
+      setErrors({ password: passwordErrors[0] })
+      return
+    }
     setLoading(true)
 
     const { data, error } = await supabase.auth.signUp({ email, password })
 
     if (error) {
-      setErrors({ email: error.message })
+      const translated = translateAuthPasswordError(error.message)
+      setErrors(translated !== error.message ? { password: translated } : { email: error.message })
       setLoading(false)
       return
     }
@@ -189,15 +197,18 @@ export default function RegisterPage() {
                     required
                   />
                 </FormField>
-                <FormField label="Contraseña" required hint="Mínimo 6 caracteres">
+                <FormField label="Contraseña" required error={errors.password}>
                   <Input
                     type="password"
                     placeholder="••••••••"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={PASSWORD_MIN}
+                    maxLength={PASSWORD_MAX}
+                    autoComplete="new-password"
                   />
+                  <PasswordStrength password={password} />
                 </FormField>
                 <Button type="submit" loading={loading} className="w-full mt-2">
                   Continuar

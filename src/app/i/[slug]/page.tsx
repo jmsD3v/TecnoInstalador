@@ -33,7 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = data.nombre_comercial ?? `${data.nombre} ${data.apellido}`
   const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://tecnoinstalador.net'
   const url = `${APP_URL}/i/${slug}`
-  const title = `${name} – ${data.ciudad} | TecnoInstalador`
+  // El layout ya agrega " | TecnoInstalador" al título de la pestaña
+  const title = `${name} – ${data.ciudad}`
   const description = data.descripcion
     ?? `Contratá a ${name} en ${data.ciudad}. Profesional con reseñas reales. Contacto directo por WhatsApp.`
   return {
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: `${title} | TecnoInstalador`,
       description,
       url,
       type: 'profile',

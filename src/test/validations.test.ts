@@ -84,12 +84,19 @@ describe('resetPasswordSchema', () => {
 })
 
 describe('updatePasswordSchema', () => {
-  it('accepts password >= 8 chars', () => {
-    const result = updatePasswordSchema.safeParse({ password: 'securepassword' })
-    expect(result.success).toBe(true)
+  it('accepts a password with 8+ chars, uppercase, number and special char', () => {
+    expect(updatePasswordSchema.safeParse({ password: 'Segura#2026' }).success).toBe(true)
   })
   it('rejects password < 8 chars', () => {
-    const result = updatePasswordSchema.safeParse({ password: 'short' })
-    expect(result.success).toBe(false)
+    expect(updatePasswordSchema.safeParse({ password: 'Ab1!' }).success).toBe(false)
+  })
+  it('rejects password without uppercase', () => {
+    expect(updatePasswordSchema.safeParse({ password: 'segura#2026' }).success).toBe(false)
+  })
+  it('rejects password without number', () => {
+    expect(updatePasswordSchema.safeParse({ password: 'Segura#Clave' }).success).toBe(false)
+  })
+  it('rejects password without special char', () => {
+    expect(updatePasswordSchema.safeParse({ password: 'Segura2026' }).success).toBe(false)
   })
 })
