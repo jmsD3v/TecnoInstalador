@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | TecnoInstalador",
   },
   description:
-    "Encontrá electricistas, plomeros, gasistas, técnicos en aire acondicionado y más de 30 oficios en tu ciudad. Perfiles verificados, reseñas reales y contacto directo por WhatsApp.",
+    "Encontrá electricistas, plomeros, gasistas, técnicos en aire acondicionado y más de 40 oficios en tu ciudad. Perfiles verificados, reseñas reales y contacto directo por WhatsApp.",
   keywords: [
     "electricista", "plomero", "gasista", "técnico", "instalador",
     "electricista cerca", "plomero urgente", "gasista matriculado",
@@ -54,15 +54,13 @@ export const metadata: Metadata = {
     locale: "es_AR",
     siteName: "TecnoInstalador",
     title: "TecnoInstalador – Electricistas, Plomeros y Técnicos en Argentina",
-    description: "Encontrá profesionales verificados cerca tuyo. Más de 30 oficios, reseñas reales y contacto directo por WhatsApp.",
+    description: "Encontrá profesionales verificados cerca tuyo. Más de 40 oficios, reseñas reales y contacto directo por WhatsApp.",
     url: APP_URL,
-    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "TecnoInstalador" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "TecnoInstalador – Electricistas, Plomeros y Técnicos en Argentina",
-    description: "Encontrá profesionales verificados cerca tuyo. Más de 30 oficios en toda Argentina.",
-    images: ["/og-default.png"],
+    description: "Encontrá profesionales verificados cerca tuyo. Más de 40 oficios en toda Argentina.",
   },
   alternates: { canonical: APP_URL },
 }
@@ -71,7 +69,6 @@ export const viewport: Viewport = {
   themeColor: "#f97316",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export default async function RootLayout({

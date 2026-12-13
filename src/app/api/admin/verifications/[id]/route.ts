@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-auth'
 import { createServiceRoleClient } from '@/lib/supabase/service'
 import { sendVerificationStatusEmail } from '@/lib/email'
 import { z } from 'zod'
-
-function isAdminEmail(email: string): boolean {
-  const allowed = (process.env.ADMIN_EMAILS ?? '').split(',').map(e => e.trim()).filter(Boolean)
-  return allowed.includes(email)
-}
 
 const bodySchema = z.object({
   action: z.enum(['approve', 'reject']),
@@ -23,11 +18,8 @@ export async function POST(
   const { id } = await params
 
   // Auth check
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user || !isAdminEmail(user.email ?? '')) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+  const auth = await requireAdmin()
+  if ('error' in auth) return auth.error
 
   // Validate body
   const parsed = bodySchema.safeParse(await req.json())
@@ -51,7 +43,7 @@ export async function POST(
       status: action === 'approve' ? 'approved' : 'rejected',
       admin_note: adminNote ?? null,
       reviewed_at: new Date().toISOString(),
-      reviewed_by: user.id,
+      reviewed_by: auth.user.id,
     })
     .eq('id', id)
     .eq('status', 'pending')

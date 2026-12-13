@@ -7,14 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Input, FormField, Textarea } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { StarRating } from "@/components/ui/avatar"
-import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/components/ui/toast"
 import Link from "next/link"
 
 export default function ReviewPage() {
   const params = useParams()
   const token = params.token as string
-  const supabase = createClient()
   const toast = useToast()
 
   const [loading, setLoading] = useState(true)
@@ -22,7 +20,6 @@ export default function ReviewPage() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState("")
 
-  const [invite, setInvite] = useState<any>(null)
   const [installer, setInstaller] = useState<any>(null)
 
   const [rating, setRating] = useState(0)
@@ -31,11 +28,8 @@ export default function ReviewPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data: inv } = await supabase
-        .from('review_invites')
-        .select('*, installer:installers(*)')
-        .eq('token_unico', token)
-        .single()
+      const res = await fetch(`/api/reviews/invite?token=${encodeURIComponent(token)}`)
+      const inv = res.ok ? await res.json() : null
 
       if (!inv) {
         setError("Este link no es válido o ya fue utilizado.")
@@ -43,15 +37,14 @@ export default function ReviewPage() {
         return
       }
 
-      if (inv.used_at) {
+      if (inv.used) {
         setError("Este link ya fue utilizado. Solo se puede usar una vez.")
         setLoading(false)
         return
       }
 
-      setInvite(inv)
       setInstaller(inv.installer)
-      setClientName(inv.client_name ?? "")
+      setClientName(inv.clientName ?? "")
       setLoading(false)
     }
     load()

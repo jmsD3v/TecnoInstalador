@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { createServiceRoleClient } from '@/lib/supabase/service'
 import { getMPClient, MP_PLAN_IDS, getPlanKey } from '@/lib/mercadopago'
 import { PreApproval } from 'mercadopago'
 import { subscribeSchema } from '@/lib/validations'
@@ -24,8 +25,12 @@ export async function POST(req: NextRequest) {
 
   if (!installer) return NextResponse.json({ error: 'Installer not found' }, { status: 404 })
 
+  // Las escrituras de plan y suscripción van con la clave de servicio, ya verificado el usuario.
+  // Así no dependen de que RLS deje al usuario tocar su propio plan.
+  const admin = createServiceRoleClient()
+
   if (installer.subscription_id) {
-    const { data: existingSub } = await supabase
+    const { data: existingSub } = await admin
       .from('subscriptions')
       .select('status')
       .eq('id', installer.subscription_id)
@@ -60,7 +65,7 @@ export async function POST(req: NextRequest) {
     const mpId = result.id!
     const initPoint = result.init_point!
 
-    const { data: sub, error: subError } = await supabase
+    const { data: sub, error: subError } = await admin
       .from('subscriptions')
       .insert({
         installer_id: installer.id,
@@ -75,7 +80,7 @@ export async function POST(req: NextRequest) {
 
     if (subError) throw subError
 
-    await supabase
+    await admin
       .from('installers')
       .update({ subscription_id: sub.id })
       .eq('id', installer.id)

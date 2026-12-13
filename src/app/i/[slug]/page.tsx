@@ -13,6 +13,7 @@ import { getTradeIcon } from "@/lib/trade-icons"
 import { Navbar } from "@/components/layout/navbar"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { ProfileAnimated } from "@/components/installer/profile-animated"
+import { normalizeArWhatsapp } from '@/lib/utils'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -77,7 +78,7 @@ export default async function InstallerProfilePage({ params }: Props) {
   const trades  = installer.installer_trades?.map((it: any) => it.trade).filter(Boolean) ?? []
   const services = installer.installer_services?.map((is_: any) => is_.service).filter(Boolean) ?? []
   const gallery  = installer.gallery_items ?? []
-  const reviews  = (installer.reviews ?? []).filter((r: any) => r.is_public)
+  const reviews  = (installer.reviews ?? []).filter((r: any) => r.is_public && !r.deleted_at)
   const mainTrade = trades[0]?.nombre ?? 'Profesional'
 
 
@@ -94,7 +95,7 @@ export default async function InstallerProfilePage({ params }: Props) {
         name: displayName,
         description: installer.descripcion ?? `Profesional de ${mainTrade} en ${installer.ciudad}`,
         url: profileUrl,
-        telephone: installer.whatsapp ? `+54${installer.whatsapp}` : undefined,
+        telephone: installer.whatsapp ? `+${normalizeArWhatsapp(installer.whatsapp)}` : undefined,
         address: {
           '@type': 'PostalAddress',
           addressLocality: installer.ciudad,

@@ -3,8 +3,9 @@ import { withSentryConfig } from '@sentry/nextjs'
 
 // CSP is now set per-request by src/proxy.ts (middleware) with a unique nonce.
 // Only non-CSP security headers are set statically here.
+// The review widget (/widget/*) is meant to be embedded on installers' own sites,
+// so X-Frame-Options only applies to the rest of the app.
 const securityHeaders = [
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
@@ -33,6 +34,10 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      {
+        source: '/:path((?!widget/).*)',
+        headers: [{ key: 'X-Frame-Options', value: 'DENY' }],
       },
     ]
   },
