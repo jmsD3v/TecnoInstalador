@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { getPasswordErrors } from './password'
 
 export const subscribeSchema = z.object({
   plan: z.enum(['PRO', 'PREMIUM']),
@@ -29,6 +30,10 @@ export const resetPasswordSchema = z.object({
   email: z.string().email(),
 })
 
+export const passwordSchema = z.string().superRefine((value, ctx) => {
+  for (const message of getPasswordErrors(value)) ctx.addIssue({ code: 'custom', message })
+})
+
 export const updatePasswordSchema = z.object({
-  password: z.string().min(8).max(128),
+  password: passwordSchema,
 })
