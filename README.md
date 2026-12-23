@@ -106,11 +106,13 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 
 # MercadoPago
-MERCADOPAGO_ACCESS_TOKEN=
-NEXT_PUBLIC_MP_PRO_MONTHLY_ID=
-NEXT_PUBLIC_MP_PRO_ANNUAL_ID=
-NEXT_PUBLIC_MP_PREMIUM_MONTHLY_ID=
-NEXT_PUBLIC_MP_PREMIUM_ANNUAL_ID=
+MP_ACCESS_TOKEN=
+MP_PLAN_PRO_MONTHLY=
+MP_PLAN_PRO_ANNUAL=
+MP_PLAN_PREMIUM_MONTHLY=
+MP_PLAN_PREMIUM_ANNUAL=
+# Clave secreta del webhook (MP → Tus integraciones → Webhooks)
+MP_WEBHOOK_SECRET=
 
 # App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -213,7 +215,7 @@ TecnoInstalador es un **monolito full-stack modular** sobre Next.js 16 App Route
 |Marketplace|Búsqueda pública, perfiles de instaladores, tracking de contactos|
 |Dashboard|Panel del profesional: perfil, galería, estadísticas, referidos, widget|
 |Admin|Gestión de usuarios, suscripciones, reseñas, verificaciones, dominios|
-|Pagos|MercadoPago preapprovals + polling cron diario (sin webhooks)|
+|Pagos|MercadoPago preapprovals + webhook firmado (`/api/webhooks/mercadopago`) y cron diario de respaldo|
 |Emails|Resend: welcome, onboarding D+3, upgrade D+14, notificaciones de leads|
 |Dominios|Routing automático de dominios personalizados Premium vía proxy|
 
