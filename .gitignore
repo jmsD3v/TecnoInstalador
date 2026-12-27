@@ -58,3 +58,6 @@ dist/
 pnpm-debug.log*
 supabase/.temp/
 supabase/.branches/
+
+# Permisos personales de Claude Code: cada quien los suyos, nunca en el repo
+.claude/settings.local.json

@@ -2,10 +2,12 @@
 
 @AGENTS.md
 
-## Skills
+## Objetivo y criterio de terminado
 
-- Antes de cualquier tarea, buscá el skill más adecuado disponible y usalo. Priorizá skills de proceso (brainstorming, debugging, TDD) antes que los de implementación.
-- Si existe un skill que aplica aunque sea en un 1%, invocarlo es obligatorio — no opcional.
+- Partí del resultado que se pide y elegí vos el camino. Usá un skill cuando ayude a llegar mejor, no por obligación.
+- Un cambio está terminado cuando pasan `pnpm test`, `pnpm exec tsc --noEmit` y `pnpm build`, y lo viste funcionar en la app corriendo.
+- Si algo no se pudo comprobar, decilo con todas las letras.
+- Nunca toques la base de producción ni apliques migraciones sin el OK de Juanma en la conversación.
 
 ## Approach
 
